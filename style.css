@@ -33,7 +33,7 @@ p{margin:0 0 12px}
 input[type=text],input[type=email],input[type=number],textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 input[type=number]{width:120px}
 input[type=email],input[type=text]{width:100%;max-width:420px}
-textarea{width:100%;min-height:240px;line-height:1.7}
+textarea{width:100%;min-height:340px;line-height:1.7}
 .inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dk{display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--muted)}
 .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 30px;font:inherit;font-weight:600;cursor:pointer}
@@ -189,3 +189,14 @@ input[type=range].untouched::-moz-range-thumb{opacity:0}
 
 /* 施測者頁說明小字（2026-10-19 自動發號） */
 p.small{font-size:15px;color:var(--muted);margin:4px 0 10px}
+
+/* 判斷題左右版面：訊息左、兩題右，1366×768 不用捲動就看得到兩題（2026-11-22） */
+@media (min-width:820px){
+  #app:has(.jgrid){max-width:1140px}
+  .card.jgrid{display:grid;grid-template-columns:330px 1fr;column-gap:22px;align-items:start}
+  .card.jgrid>.counter{grid-column:1/-1}
+  .card.jgrid>.jv,.card.jgrid>.phone{grid-column:1;margin-bottom:0}
+  .card.jgrid>.jq{grid-column:2;position:sticky;top:12px;min-width:0}
+}
+
+.ai-para{margin:0 0 12px}

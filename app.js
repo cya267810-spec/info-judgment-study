@@ -15,11 +15,11 @@
   /* 依第三章 v11：研究一步驟 1–5、研究二步驟 1–8（圖 3-2）；前測依研究二程序並加 T0與機制深度檢核（第二節五；處理流暢度 2026-10-20 刪除） */
   var BASE = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7'];
   var FLOWS = {
-    pretest: BASE.concat(['T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14', 'CLj', 'P18', 'P19']),
+    pretest: BASE.concat(['T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14', 'CLj', 'P17', 'P18', 'P19']),
     s1: BASE.concat(['P8', 'CLr', 'P14i', 'P14s', 'P14', 'CLj', 'P18', 'P19']),
-    s2: BASE.concat(['P8', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P18', 'P19'])
+    s2: BASE.concat(['P8', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18', 'P19'])
   };
-  var ALL_PAGES = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7', 'T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P18'];
+  var ALL_PAGES = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7', 'T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18'];
 
   /* ---------------- 小工具 ---------------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -54,7 +54,7 @@
 
   /* ---------------- 傳送（Google 試算表）與佇列 ---------------- */
   function queue() { return ls(KEY_Q) || []; }
-  function enqueue(item) { if (DEBUG) return; var q = queue(); q.push(item); ls(KEY_Q, q); flush(); }
+  function enqueue(item) { if (DEBUG) { console.log('[debug ' + item.kind + '] ' + (item.page || '') + ' ' + JSON.stringify(item.data || {})); return; } var q = queue(); q.push(item); ls(KEY_Q, q); flush(); }
   var flushing = false;
   function flush() {
     if (flushing || DEBUG || !CFG.DATA_ENDPOINT) return;
@@ -98,16 +98,16 @@
   function setProgress() { /* 不顯示進度條（研究者決定；Villar, Callegaro, & Yang, 2013） */ }
   /* 各頁上方的部分標籤與標題（沿用舊網頁的分部呈現方式；介面文字） */
   var META = {
-    P2a: ['第一部分 · 基本資料', '確認參加資格'], P2b: ['第一部分 · 基本資料', '你的年齡'], P2c: ['第一部分 · 基本資料', '生成式AI使用經驗'],
+    P2a: ['第一部分 · 基本資料', '確認參加資格'], P2b: ['第一部分 · 基本資料', '你的年齡'], P2c: ['第一部分 · 基本資料', '生成式 AI 使用經驗'],
     P3a: ['第一部分 · 基本資料', '關於你的基本資料'], P3b: ['第一部分 · 基本資料', '投資經驗'],
-    P4a: ['第一部分 · 金融常識', '幾題金融常識（1/2）'], P4b: ['第一部分 · 金融常識', '幾題金融常識（2/2）'], P5: ['第一部分 · 基本資料', '再一題'],
+    P4a: ['第一部分 · 金融常識', '幾題金融常識（1/2）'], P4b: ['第一部分 · 金融常識', '幾題金融常識（2/2）'], P5: ['第一部分 · 基本資料', '第一部分最後一題'],
     P6: ['第二部分 · 情境', '一個生活情境'], P7: ['第二部分 · 情境', '作答前的預估'],
     T0: ['第二部分 · 情境', '你的理解'],
     P8: ['第三部分 · AI 分析', 'AI 助理的回覆'], P9: ['第三部分 · 閱讀後回饋', '你對這段 AI 分析的看法'],
     CLr: ['第三部分 · 閱讀後回饋', '剛才閱讀的過程'], T1: ['第三部分 · 閱讀後回饋', '你的理解'], P13: ['第三部分 · 閱讀後回饋', '作答前的預估'],
     T1b: ['第三部分 · 閱讀後回饋', '你的理解'], P16: ['第三部分 · 閱讀後回饋', '寫下你的想法'], T2: ['第三部分 · 閱讀後回饋', '你的理解'],
     P14i: ['第四部分 · 換你判斷', '判斷投資訊息'], P14s: ['第四部分 · 換你判斷', '判斷投資訊息'], P14: ['第四部分 · 換你判斷', '判斷投資訊息'],
-    CLj: ['第五部分 · 整體感受', '剛才判斷的過程']
+    CLj: ['第五部分 · 整體感受', '剛才判斷的過程'], P17: ['第五部分 · 整體感受', '作答後的估計']
   };
   function addHead(code) {
     var m = META[code]; if (!m) return;
@@ -116,7 +116,7 @@
   function canBack() {
     if (!rec || rec.idx <= 0 || rec.terminal) return false;
     var code = rec.flow[rec.idx];
-    if (code === 'P14' && rec.judge && rec.judge.i > 0) return true;   // 判斷任務內可回上一則
+    if (code === 'P14' && rec.judge && rec.judge.i > 0) return (CFG.BACK_BLOCKED || []).indexOf('P14') < 0;   // BACK_BLOCKED 含 P14 時，判斷任務內不能回上一則（2026-12-08）
     return (CFG.BACK_BLOCKED || []).indexOf(rec.flow[rec.idx - 1]) < 0;
   }
   function navHTML(label) {
@@ -279,16 +279,14 @@
       return;
     }
     app.innerHTML = '<div class="card"><p>' + esc(E.intro) + '</p>' +
-      qBlock('email', '<div class="inline"><span>' + esc(E.label1) + '</span><input type="email" id="em1" autocomplete="off"></div>' +
-        '<div class="inline" style="margin-top:10px"><span>' + esc(E.label2) + '</span><input type="email" id="em2" autocomplete="off"></div>') +
+      qBlock('email', '<div class="inline"><span>' + esc(E.label1) + '</span><input type="email" id="em1" autocomplete="off"></div>') +   // 只輸入一次（研究者決定，2026-11-23）
       navHTML() + '</div>';
     onNext(function () {
-      var a = $('#em1').value.trim().toLowerCase(), b = $('#em2').value.trim().toLowerCase();
+      var a = $('#em1').value.trim().toLowerCase();
       var msg = $('#navmsg'), box = $('[data-q="email"]');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) { box.classList.add('missing'); msg.textContent = E.errFormat; return; }
-      if (a !== b) { box.classList.add('missing'); msg.textContent = E.errMismatch; return; }
       $('#next').disabled = true; msg.textContent = E.checking;
-      $('#em1').value = ''; $('#em2').value = '';
+      $('#em1').value = '';
       var done = function (status) {
         rec.email_check = status;
         if (status === 'duplicate') { rec.data.P2a = { email_check: status }; sendPage('P2a', rec.data.P2a); goTerminal('screen', 'prior_participation'); return; }
@@ -355,19 +353,14 @@
   };
 
   PAGES.P3a = function () {
-    var qs = C.DEMO.filter(function (q) { return q.id !== 'A3'; }), IND = C.INDUSTRY;
+    var qs = C.DEMO.filter(function (q) { return q.id !== 'A3'; });
     app.innerHTML = '<div class="card">' + qs.map(function (q) { return qBlock(q.id, optList(q.id, q.opts), esc(q.q)); }).join('') +
-      '<div id="indBox" hidden>' + qBlock('industry', optList('industry', IND.opts), esc(IND.q)) + '</div>' + navHTML() + '</div>';
-    bindOpts(app, function (id) {
-      if (id === 'status') {
-        var show = cur.status === IND.showIf; $('#indBox').hidden = !show;
-        if (!show) { delete cur.industry; $$('.opt[data-id="industry"]').forEach(function (x) { x.classList.remove('sel'); }); }
-      }
-    });
+      navHTML() + '</div>';
+    bindOpts(app);
     onNext(function () {
-      var req = qs.map(function (q) { return q.id; }); if (cur.status === IND.showIf) req.push('industry');
+      var req = qs.map(function (q) { return q.id; });
       if (!requireIds(req)) return;
-      finishPage('P3a', { QD1: cur.QD1, status: cur.status, industry: cur.status === IND.showIf ? cur.industry : '' });
+      finishPage('P3a', { QD1: cur.QD1, occupation: cur.occupation });
     });
   };
 
@@ -461,17 +454,25 @@
 
   function predictPage(code, field) {
     var N = nText();
-    app.innerHTML = '<div class="card">' + qBlock(field, '<div class="inline"><input type="number" id="pred" min="0" max="' + N + '" step="1"><span>' + esc(C.PREDICT.unit) + '</span></div>',
+    app.innerHTML = '<div class="card"><p>' + esc(C.PREDICT.intro.replace('{N}', N)) + '</p>' + qBlock(field, '<div class="inline"><input type="number" id="pred" min="0" max="' + N + '" step="1"><span>' + esc(C.PREDICT.unit) + '</span></div>',
       esc(C.PREDICT.q.replace('{N}', N))) + navHTML() + '</div>';
     $('#pred').addEventListener('input', function () { var v = this.value; cur[field] = (/^\d+$/.test(v) && Number(v) <= N) ? Number(v) : undefined; });
     onNext(function () { if (!requireIds([field])) return; var d = {}; d[field] = cur[field]; finishPage(code, d); });
   }
   PAGES.P7 = function () { predictPage('P7', 'baseline_pred'); };
   PAGES.P13 = function () { predictPage('P13', 'expected_pred'); };
+  /* 作答後估計（研究二、前測）：判斷階段認知負荷之後，估計自己答對了幾則 */
+  PAGES.P17 = function () {
+    var N = nText(), field = 'post_pred';
+    app.innerHTML = '<div class="card">' + qBlock(field, '<div class="inline"><input type="number" id="pred" min="0" max="' + N + '" step="1"><span>' + esc(C.POSTEST.unit) + '</span></div>',
+      esc(C.POSTEST.q.replace('{N}', N))) + navHTML() + '</div>';
+    $('#pred').addEventListener('input', function () { var v = this.value; cur[field] = (/^\d+$/.test(v) && Number(v) <= N) ? Number(v) : undefined; });
+    onNext(function () { if (!requireIds([field])) return; finishPage('P17', { post_pred: cur[field] }); });
+  };
 
   PAGES.P8 = function () {
     var v = C.VERSIONS[rec.cond];
-    var list = '<ol class="ai-list">' + v.items.map(function (it) { return '<li><b>' + esc(it.head) + '</b>：' + esc(it.body) + '</li>'; }).join('') + '</ol>';
+    var list = v.items.map(function (it) { return '<p class="ai-para">' + esc(it.body) + '</p>'; }).join('');   // 五個短段落，不顯示編號與小標（研究者決定，2026-12-09）；head 只當內部標籤
     app.innerHTML = '<div class="card"><div class="chat">' +
       '<div class="row-user"><div class="bubble user">' + targetMessageHTML() + '</div></div>' +
       '<div class="row-ai"><div class="avatar">AI</div><div><div class="ainame">' + esc(CFG.AI_NAME) + '</div>' +
@@ -484,29 +485,30 @@
     var M = C.MC, order = stableOrder('P9', M.items);
     app.innerHTML = '<div class="card"><p>' + esc(M.intro) + '</p>' +
       order.map(function (it) {
+        // 等寬數字按鈕＋端點文字在下方，與認知負荷、理解自評一致（2026-11-22；文字取自 opts，未改）
         return qBlock(it.id, '<div class="scale">' + M.opts.map(function (o) {
-          return '<button type="button" class="opt" data-id="' + it.id + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
-        }).join('') + '</div>', esc(it.q));
+          return '<button type="button" class="opt" data-id="' + it.id + '" data-v="' + esc(o) + '">' + M.score[o] + '</button>';
+        }).join('') + '</div><div class="ends"><span>' + esc(M.opts[0].replace(/^\d+\s*/, '')) + '</span><span>' + esc(M.opts[M.opts.length - 1].replace(/^\d+\s*/, '')) + '</span></div>', esc(it.q));
       }).join('') + navHTML() + '</div>';
     bindOpts(app);
     onNext(function () {
       if (!requireIds(M.items.map(function (i) { return i.id; }))) return;
       var d = { MC_order: order.map(function (i) { return i.id; }).join('|') };
       M.items.forEach(function (it) { d[it.id] = M.score[cur[it.id]]; d[it.id + '_resp'] = cur[it.id]; });
-      d.MC_check = mean(M.items.map(function (it) { return d[it.id]; }));  // 7 題平均（第三章第二節三（六））
+      d.MC_check = mean(M.items.map(function (it) { return d[it.id]; }));  // 解釋完整度 5 題平均（Sheng et al., 2025）
       finishPage('P9', d);
     });
   };
 
-  /* 認知負荷量表（Krell, 2015, 2017）：version = 'read'（閱讀解釋後，CLr）或 'judge'（判斷任務後，CLj） */
-  function krellPage(code, version) {
-    var K = C.KRELL, pre = code + '_', vals = [1, 2, 3, 4, 5, 6, 7];
+  /* 認知負荷量表（MEL-TS；Endres et al., 2025）：version = 'read'（閱讀解釋後，CLr）或 'judge'（判斷任務後，CLj） */
+  function clPage(code, version) {
+    var K = C.MELTS, pre = code + '_', vals = [1, 2, 3, 4, 5, 6, 7];
     app.innerHTML = '<div class="card"><p>' + esc(K.intro[version]) + '</p>' +
       K.items.map(function (it) {
         var id = pre + it.n;
         return qBlock(id, '<div class="scale">' + vals.map(function (v) {
           return '<button type="button" class="opt" data-id="' + id + '" data-v="' + v + '" data-num="1">' + v + '</button>';
-        }).join('') + '</div><div class="ends three"><span>' + esc(K.labels[1]) + '</span><span>' + esc(K.labels[4]) + '</span><span>' + esc(K.labels[7]) + '</span></div>', esc(it[version]));
+        }).join('') + '</div><div class="ends three"><span>' + esc(K.labels[1]) + '</span><span>' + esc(K.labels[4]) + '</span><span>' + esc(K.labels[7]) + '</span></div>', esc(it.t));
       }).join('') + navHTML() + '</div>';
     bindOpts(app);
     onNext(function () {
@@ -522,8 +524,8 @@
       finishPage(code, d);
     });
   }
-  PAGES.CLr = function () { krellPage('CLr', 'read'); };
-  PAGES.CLj = function () { krellPage('CLj', 'judge'); };
+  PAGES.CLr = function () { clPage('CLr', 'read'); };
+  PAGES.CLj = function () { clPage('CLj', 'judge'); };
 
   /* 理解自評（Rozenblit & Keil, 2002；等級說明依 Chromik et al., 2021）：T0（僅前測）、T1、T1b、T2 題目相同 */
   function selfPage(code) {
@@ -539,7 +541,7 @@
   PAGES.T2 = function () { selfPage('T2'); };
 
   PAGES.P14i = function () {
-    app.innerHTML = '<div class="card"><p>' + esc(C.JUDGE.intro.replace('{N}', nText())) + '</p>' + navHTML() + '</div>';
+    app.innerHTML = '<div class="card"><p>' + esc(C.JUDGE.intro.replace('{N}', nText())) + '</p>' + (C.JUDGE.note ? '<p class="muted">' + esc(C.JUDGE.note) + '</p>' : '') + (C.JUDGE.probIntro ? '<p>' + esc(C.JUDGE.probIntro) + '</p>' : '') + navHTML() + '</div>';
     onNext(function () { finishPage('P14i', {}); });
   };
 
@@ -553,8 +555,7 @@
 
   function judgmentItems() {
     var pool = C.POOL, ids;
-    if (MODE === 'pretest') ids = pool.map(function (p) { return p.id; });
-    else if (CFG.FINAL_ITEMS && CFG.FINAL_ITEMS.length) ids = CFG.FINAL_ITEMS.slice();
+    if (CFG.FINAL_ITEMS && CFG.FINAL_ITEMS.length) ids = CFG.FINAL_ITEMS.slice();
     else ids = CFG.FALLBACK_ITEMS.slice();   // 答案不在網頁裡（2026-10-20），暫用題目改為固定代碼清單
     return CFG.JUDGMENT_ORDER === 'fixed' ? ids : shuffle(ids);
   }
@@ -568,11 +569,12 @@
       (item.html   // 2026-10-18 起：情境導言＋手機畫面（content.js 的 POOL；html 為研究者轉入的固定版面）
         ? '<div class="jv"><div class="ctx">' + esc(item.ctx) + '</div>' + item.html + '</div>'
         : '<div class="phone">' + (item.sender ? '<div class="sender">' + esc(item.sender) + '</div>' : '') + '<div class="text">' + bracketHTML(item.text) + '</div></div>') +
-      qBlock('j', optList('j', [JC.yes, JC.no], true), esc(JC.q1)) +
+      '<div class="jq">' + qBlock('j', optList('j', [JC.yes, JC.no], true), esc(JC.q1)) +
       '<div id="probBox" hidden>' + qBlock('p', '<div class="scale probrow">' + JC.probs.map(function (p) {
         return '<button type="button" class="opt" data-id="p" data-v="' + p + '" data-num="1">' + p + '%</button>';
       }).join('') + '</div><div class="ends"><span>' + esc(JC.probLabels[50]) + '</span><span>' + esc(JC.probLabels[100]) + '</span></div>', esc(JC.q2)) + '</div>' +
-      navHTML() + '</div>';
+      navHTML() + '</div></div>';   // .jq：題目放訊息右側，兩題與訊息同一畫面（2026-11-22）
+    app.firstChild.classList.add('jgrid');
     addHead('P14');
     bindOpts(app, function (k) { if (k === 'j') $('#probBox').hidden = false; });
     var prev = J.ans[id];
@@ -606,6 +608,16 @@
     var note = minChars ? '<div class="muted">' + esc(S.minNote.replace('{MIN}', minChars)) + '</div>' : '';
     app.innerHTML = '<div class="card">' + qBlock(field, note + '<textarea id="ta"></textarea>' +
       (minChars ? '<div class="muted" id="cnt">' + esc(S.counter.replace('{N}', 0)) + '</div>' : ''), esc(q)) + navHTML() + '</div>';
+    // 記錄貼上與打字（不禁止貼上；2026-11-22）
+    var log = { paste_n: 0, paste_chars: 0, keys: 0, t_first: null, t_last: null };
+    $('#ta').addEventListener('paste', function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData('text') || '';
+      log.paste_n += 1; log.paste_chars += t.replace(/\s/g, '').length;
+    });
+    $('#ta').addEventListener('input', function (e) {   // 打字（含中文輸入法選字）：排除貼上與拖放
+      if (e.inputType && /^insert(FromPaste|FromDrop)/.test(e.inputType)) return;
+      var now = performance.now(); if (log.t_first === null) log.t_first = now; log.t_last = now; log.keys += 1;
+    });
     $('#ta').addEventListener('input', function () {
       cur[field] = this.value.trim() ? this.value : undefined;
       if (minChars) $('#cnt').textContent = S.counter.replace('{N}', n(this.value));
@@ -618,6 +630,9 @@
         return;
       }
       var v = $('#ta').value; var d = {}; d[field] = v; d[field.replace('_text', '_chars')] = v.replace(/\s/g, '').length;
+      var b = field.replace('_text', '');
+      d[b + '_paste_n'] = log.paste_n; d[b + '_paste_chars'] = log.paste_chars; d[b + '_keys'] = log.keys;
+      d[b + '_type_ms'] = log.t_first === null ? 0 : Math.round(log.t_last - log.t_first);
       finishPage(code, d);
     });
   }
@@ -644,17 +659,17 @@
     cols = cols.concat(['ai_freq', 'ai_freq_score']);
     C.AIUSE.tools.forEach(function (tl) { cols.push(toolKey(tl)); });
     cols.push('tool_none');
-    cols = cols.concat(['tool_other_text', 'AC2_resp', 'AC2_pass', 'QD1', 'status', 'industry', 'A3', 'B30', 'invest_exp',
+    cols = cols.concat(['tool_other_text', 'AC2_resp', 'AC2_pass', 'QD1', 'occupation', 'A3', 'B30', 'invest_exp',
       'QK3', 'QK3_other', 'QK4', 'QK5', 'QK6', 'QK7_1', 'QK7_2', 'QK7_3', 'finlit_score', 'finlit_score_qk6cond', 'AC1_resp', 'AC1_pass',
       'baseline_pred', 'self_T0', 't_explanation']);
     C.MC.items.forEach(function (it) { cols.push(it.id); });
     cols = cols.concat(['MC_check', 'MC_order']);
-    C.KRELL.items.forEach(function (it) { cols.push('CLr_' + it.n); });
-    cols = cols.concat(['CLr_ML', 'CLr_ME', 'self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_chars', 'self_T2', 'standard_k']);
+    C.MELTS.items.forEach(function (it) { cols.push('CLr_' + it.n); });
+    cols = cols.concat(['CLr_ML', 'CLr_ME', 'self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_chars', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
     POOL_IDS.forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Apps Script 換回原題號並補上 J_correct_*
     cols = cols.concat(['J_order', 'n_items', 'n_correct', 'longstring_prob']);
-    C.KRELL.items.forEach(function (it) { cols.push('CLj_' + it.n); });
-    cols = cols.concat(['CLj_ML', 'CLj_ME', 'comic_panels_seen', 'n_back', 'back_log']);
+    C.MELTS.items.forEach(function (it) { cols.push('CLj_' + it.n); });
+    cols = cols.concat(['CLj_ML', 'CLj_ME', 'post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
     ALL_PAGES.forEach(function (p) { cols.push('t_' + p); });
     return cols;
   }
