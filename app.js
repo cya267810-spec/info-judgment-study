@@ -514,13 +514,8 @@
     onNext(function () {
       var ids = K.items.map(function (it) { return pre + it.n; });
       if (!requireIds(ids)) return;
-      var d = {}, ml = [], me = [];
-      K.items.forEach(function (it) {
-        var raw = cur[pre + it.n], sc = it.rev ? 8 - raw : raw;
-        d[pre + it.n] = raw;
-        (it.sub === 'ML' ? ml : me).push(sc);
-      });
-      d[pre + 'ML'] = mean(ml); d[pre + 'ME'] = mean(me);   // 反向題已以 8 減原分數計分
+      var d = {};
+      K.items.forEach(function (it) { d[pre + it.n] = cur[pre + it.n]; });   // 只存原始分數；反向計分與 ML／ME 平均由研究者分析時處理（2026-12-14）
       finishPage(code, d);
     });
   }
@@ -665,11 +660,11 @@
     C.MC.items.forEach(function (it) { cols.push(it.id); });
     cols = cols.concat(['MC_check', 'MC_order']);
     C.MELTS.items.forEach(function (it) { cols.push('CLr_' + it.n); });
-    cols = cols.concat(['CLr_ML', 'CLr_ME', 'self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_chars', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
+    cols = cols.concat(['self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_chars', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
     POOL_IDS.forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Apps Script 換回原題號並補上 J_correct_*
     cols = cols.concat(['J_order', 'n_items', 'n_correct', 'longstring_prob']);
     C.MELTS.items.forEach(function (it) { cols.push('CLj_' + it.n); });
-    cols = cols.concat(['CLj_ML', 'CLj_ME', 'post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
+    cols = cols.concat(['post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
     ALL_PAGES.forEach(function (p) { cols.push('t_' + p); });
     return cols;
   }
