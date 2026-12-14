@@ -31,7 +31,7 @@ window.CONTENT = {
     INSTITUTION: "國立臺中科技大學企業管理系碩士班",   // 校名用「臺」，依該校 115 學年度學位名稱公告
     RESEARCHER_NAME: "黃晨語",
     RESEARCHER_EMAIL: "cya267810@gmail.com",
-    ADVISOR: "",               // 【待提供】指導教授姓名與聯絡方式，例如「○○○ 教授（Email）」；成大人類研究倫理審查委員會範例：學位論文須加填指導教授姓名及聯絡方式
+    ADVISOR: "解燕豪 副教授",   // 2026-12-14 填入（Email 只留研究生本人的）；原註：指導教授姓名與聯絡方式，例如「○○○ 教授（Email）」；成大人類研究倫理審查委員會範例：學位論文須加填指導教授姓名及聯絡方式
     ANSWER_URL: "https://cya267810-spec.github.io/info-judgment-study/answers.html",
     ANSWER_QR_IMG: "qr.png"    // 由 tools/make_answers.py 產生（2026-12-14）
   },
