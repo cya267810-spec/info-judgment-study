@@ -340,12 +340,12 @@
         if (users && !cur.tools) $('#navmsg').textContent = A.toolsErr;
         return;
       }
-      var d = { ai_freq: cur.ai_freq, ai_freq_score: A.freqScore[cur.ai_freq] || 0 };
+      var d = { ai_freq: cur.ai_freq };
       if (users) {
         $$('input.tool').forEach(function (c) { d[toolKey(A.tools[+c.dataset.k])] = c.checked ? 1 : 0; });
         d.tool_other_text = $('#toolOther').value.trim();
         d.tool_none = $('#toolNone').checked ? 1 : 0;
-        d.AC2_resp = cur.AC2; d.AC2_pass = cur.AC2 === A.ac2Correct ? 1 : 0;
+        d.AC2_resp = cur.AC2;
       }
       if (!users) { rec.data.P2c = d; sendPage('P2c', d); goTerminal('screen', 'no_genai'); return; }
       finishPage('P2c', d);
@@ -374,10 +374,7 @@
     onNext(function () {
       var req = ['A3']; if (cur.A3 === '是') req.push('B30');
       if (!requireIds(req)) return;
-      var inv = null;
-      if (cur.A3 === '否') inv = 0;
-      else if (cur.A3 === '是') { var k = C.B30.opts.indexOf(cur.B30); inv = (k >= 0 && k <= 5) ? k + 1 : null; }
-      finishPage('P3b', { A3: cur.A3, B30: cur.A3 === '是' ? cur.B30 : '', invest_exp: inv });
+      finishPage('P3b', { A3: cur.A3, B30: cur.A3 === '是' ? cur.B30 : '' });
     });
   };
 
@@ -414,11 +411,6 @@
       var oMiss = items.filter(function (it) { return it.other && cur[it.id] === it.other && !$('#o_' + it.id).value.trim(); });
       if (oMiss.length) { $('[data-q="' + oMiss[0].id + '"]').classList.add('missing'); $('#navmsg').textContent = C.MISSING; return; }
       var d = {}; items.forEach(function (it) { d[it.id] = cur[it.id]; if (it.other) d[it.id + '_other'] = cur[it.id] === it.other ? $('#o_' + it.id).value.trim() : ''; });
-      if (code === 'P4b') {   // 兩頁合計計分（QK3 選「其他答案」者暫計 0 分，待研究者判定 QK3_other 是否屬 OECD 的 d)）
-        var all = Object.assign({}, rec.data.P4a || {}, d), score = 0, okv = {};
-        F.items.forEach(function (it) { okv[it.id] = all[it.id] === it.correct ? 1 : 0; score += okv[it.id]; });
-        d.finlit_score = score; d.finlit_score_qk6cond = score - (okv.QK6 && !okv.QK5 ? 1 : 0);
-      }
       finishPage(code, d);
     });
   }
@@ -428,7 +420,7 @@
   PAGES.P5 = function () {
     app.innerHTML = '<div class="card">' + qBlock('AC1', optList('AC1', C.AC1.opts), esc(C.AC1.q)) + navHTML() + '</div>';
     bindOpts(app);
-    onNext(function () { if (!requireIds(['AC1'])) return; finishPage('P5', { AC1_resp: cur.AC1, AC1_pass: cur.AC1 === C.AC1.correct ? 1 : 0 }); });
+    onNext(function () { if (!requireIds(['AC1'])) return; finishPage('P5', { AC1_resp: cur.AC1 }); });
   };
 
   /* 情境漫畫：沿用舊網頁 experiment1.html 的逐格呈現（一次一格、替換式；看完最後一格才能繼續） */
@@ -495,7 +487,6 @@
       if (!requireIds(M.items.map(function (i) { return i.id; }))) return;
       var d = { MC_order: order.map(function (i) { return i.id; }).join('|') };
       M.items.forEach(function (it) { d[it.id] = M.score[cur[it.id]]; d[it.id + '_resp'] = cur[it.id]; });
-      d.MC_check = mean(M.items.map(function (it) { return d[it.id]; }));  // 解釋完整度 5 題平均（Sheng et al., 2025）
       finishPage('P9', d);
     });
   };
@@ -582,7 +573,7 @@
       if (!requireIds(['j', 'p'])) return;
       var rt = Math.round(performance.now() - t0);
       var said = cur.j === JC.yes ? 1 : 0;
-      // 答對與否不在網頁計算：Apps Script 依答案表算出 correct、J_correct_*、n_correct（apps_script/Code.gs）
+      // 只存原始判斷（1＝是、0＝否）；答對與否由研究者分析時依答案表計算（2026-12-14）
       J.ans[id] = { j: said, prob: cur.p, rt: rt + (prev ? prev.rt : 0), pos: J.i + 1,
         refreshed: J.refreshedAt === J.i ? 1 : 0, visits: (prev ? prev.visits || 1 : 0) + 1 };
       sendPage('P14_' + id, J.ans[id]);
@@ -590,11 +581,7 @@
     });
   };
   function finishJudgment() {
-    var J = rec.judge, d = { J_order: J.order.join('|'), n_items: J.order.length }, probs = [];
-    J.order.forEach(function (id) { probs.push(J.ans[id].prob); });
-    var best = 0, run = 0; probs.forEach(function (p, k) { run = (k > 0 && p === probs[k - 1]) ? run + 1 : 1; best = Math.max(best, run); });
-    d.longstring_prob = best;
-    d.J_resp = J.order.map(function (id) { return id + ':' + J.ans[id].j; }).join('|');   // 供 Apps Script 計算 n_correct，寫入前即移除
+    var J = rec.judge, d = { J_order: J.order.join('|') };   // 只存原始答案；答對、題數、長串作答等由研究者分析時計算（2026-12-14）
     finishPage('P14', d);
   }
 
@@ -624,7 +611,7 @@
         $('#navmsg').textContent = S.tooShort.replace('{MIN}', minChars).replace('{N}', n($('#ta').value));
         return;
       }
-      var v = $('#ta').value; var d = {}; d[field] = v; d[field.replace('_text', '_chars')] = v.replace(/\s/g, '').length;
+      var v = $('#ta').value; var d = {}; d[field] = v;
       var b = field.replace('_text', '');
       d[b + '_paste_n'] = log.paste_n; d[b + '_paste_chars'] = log.paste_chars; d[b + '_keys'] = log.keys;
       d[b + '_type_ms'] = log.t_first === null ? 0 : Math.round(log.t_last - log.t_first);
@@ -651,18 +638,18 @@
   function columns() {
     var cols = ['pid', 'mode', 'experimenter', 'email_check', 'cond', 'depth', 'concrete', 'debug', 'start_time', 'end_time', 'consent',
       'screened_out', 'screen_reason', 'refreshes', 'age'];
-    cols = cols.concat(['ai_freq', 'ai_freq_score']);
+    cols = cols.concat(['ai_freq']);
     C.AIUSE.tools.forEach(function (tl) { cols.push(toolKey(tl)); });
     cols.push('tool_none');
-    cols = cols.concat(['tool_other_text', 'AC2_resp', 'AC2_pass', 'QD1', 'occupation', 'A3', 'B30', 'invest_exp',
-      'QK3', 'QK3_other', 'QK4', 'QK5', 'QK6', 'QK7_1', 'QK7_2', 'QK7_3', 'finlit_score', 'finlit_score_qk6cond', 'AC1_resp', 'AC1_pass',
+    cols = cols.concat(['tool_other_text', 'AC2_resp', 'QD1', 'occupation', 'A3', 'B30',
+      'QK3', 'QK3_other', 'QK4', 'QK5', 'QK6', 'QK7_1', 'QK7_2', 'QK7_3', 'AC1_resp',
       'baseline_pred', 'self_T0', 't_explanation']);
     C.MC.items.forEach(function (it) { cols.push(it.id); });
-    cols = cols.concat(['MC_check', 'MC_order']);
+    cols = cols.concat(['MC_order']);
     C.MELTS.items.forEach(function (it) { cols.push('CLr_' + it.n); });
-    cols = cols.concat(['self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_chars', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
-    POOL_IDS.forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Apps Script 換回原題號並補上 J_correct_*
-    cols = cols.concat(['J_order', 'n_items', 'n_correct', 'longstring_prob']);
+    cols = cols.concat(['self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
+    POOL_IDS.forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Apps Script 換回原題號（F01–G12）
+    cols = cols.concat(['J_order']);
     C.MELTS.items.forEach(function (it) { cols.push('CLj_' + it.n); });
     cols = cols.concat(['post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
     ALL_PAGES.forEach(function (p) { cols.push('t_' + p); });
