@@ -32,8 +32,8 @@ window.CONTENT = {
     RESEARCHER_NAME: "黃晨語",
     RESEARCHER_EMAIL: "cya267810@gmail.com",
     ADVISOR: "",               // 【待提供】指導教授姓名與聯絡方式，例如「○○○ 教授（Email）」；成大人類研究倫理審查委員會範例：學位論文須加填指導教授姓名及聯絡方式
-    ANSWER_URL: "【待提供：公布答案的網址】",
-    ANSWER_QR_IMG: "qr.png"    // 【待提供】由 ANSWER_URL 產生的 QR code 圖檔（放在本資料夾）
+    ANSWER_URL: "https://cya267810-spec.github.io/info-judgment-study/answers.html",
+    ANSWER_QR_IMG: "qr.png"    // 由 tools/make_answers.py 產生（2026-12-14）
   },
 
   MODES: {
