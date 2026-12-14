@@ -704,7 +704,9 @@
   function renderTerminal() {
     $('#progress').hidden = true;
     var txt = rec.terminal === 'screen' ? C.SCREEN_END : C.END;
-    app.innerHTML = '<div class="card"><h2>' + esc(txt) + '</h2></div><div class="card tools" id="status"></div>';
+    var qrCard = rec.terminal === 'screen' ? '' :   // 結束畫面附答案頁 QR code（2026-12-14）；不符參與條件者沒有作答判斷題，不顯示
+      '<div class="card endqr"><img src="qr_card.png" alt="答案頁 QR code" onerror="this.parentNode.remove()"><p class="small">判斷題的答案會在全部資料蒐集結束後公布在這個網頁。可以先用手機掃描或拍下這個 QR code，之後再打開查看。</p></div>';
+    app.innerHTML = '<div class="card"><h2>' + esc(txt) + '</h2></div>' + qrCard + '<div class="card tools" id="status"></div>';
     var upd = function () {
       var n = queue().length;
       $('#status').innerHTML = '<b>給施測人員</b>：編號 ' + esc(rec.pid) + '；' +
