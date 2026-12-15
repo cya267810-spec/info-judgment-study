@@ -259,7 +259,8 @@
 
   PAGES.P1 = function () {
     app.innerHTML = '<div class="card"><h1>' + esc(C.CONSENT.title) + '</h1>' +
-      C.CONSENT.summaryHTML.replace('{TIME}', esc(C.MODES[MODE].time)).replace('{INST}', esc(CFG.INSTITUTION || ''))
+      (MODE === 'pretest' ? C.CONSENT.summaryHTML.replace(/<li><b>酬勞<\/b>.*?<\/li>/, '') : C.CONSENT.summaryHTML)   // 前測不提供禮券（2026-12-15）
+        .replace('{TIME}', esc(C.MODES[MODE].time)).replace('{INST}', esc(CFG.INSTITUTION || ''))
         .replace('{NAME}', esc(CFG.RESEARCHER_NAME)).replace('{EMAIL}', esc(CFG.RESEARCHER_EMAIL))
         .replace('{ADVISOR}', CFG.ADVISOR ? '；指導教授：' + esc(CFG.ADVISOR) : '') +
       '<div class="q" data-q="consent"><label class="inline"><input type="checkbox" id="cb"> ' + esc(C.CONSENT.checkbox) + '</label></div>' +
