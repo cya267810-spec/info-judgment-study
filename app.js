@@ -625,6 +625,7 @@
   };
 
   PAGES.P18 = function () {
+    submitFinal();
     var qr = '<img class="qr" src="' + esc(CFG.ANSWER_QR_IMG) + '" alt="" onerror="this.outerHTML=\'<p class=muted>【待提供：QR code 圖檔】</p>\'">';
     var h = C.DEBRIEF_HTML.replace('{PID}', esc(rec.pid)).split('{EMAIL}').join(esc(CFG.RESEARCHER_EMAIL))
       .replace('{NAME}', esc(CFG.RESEARCHER_NAME)).replace('{URL}', esc(CFG.ANSWER_URL)).replace('{QR}', qr);
@@ -673,11 +674,19 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type }));
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-  function finalize() {
-    if (rec.done) return;
-    rec.end_time = nowISO(); rec.done = true;
+  /* 完整資料（wide_*）在進入研究說明頁（P18）時就送出，不等受試者按「我已閱讀研究說明」（2026-12-15：P009 沒按按鈕，總表沒有資料）。
+     end_time＝進入 P18 的時間（答完最後一題）；t_P18 因此不在總表，另見 pages_* 的 P18。 */
+  function submitFinal() {
+    if (rec.submitted) return;
+    rec.end_time = rec.enter.P18 || nowISO(); rec.submitted = 1;
     var row = wideRow(), cols = columns();
     enqueue({ id: uid(), kind: 'final', pid: rec.pid, mode: rec.mode, columns: cols, row: cols.map(function (c) { return row[c] === undefined ? '' : row[c]; }), ts: nowISO() });
+    save();
+  }
+  function finalize() {
+    if (rec.done) return;
+    submitFinal(); rec.done = true;
+    var row = wideRow(), cols = columns();
     if (!DEBUG) { var used = ls('exp:done:' + MODE) || []; if (used.indexOf(rec.pid) < 0) used.push(rec.pid); ls('exp:done:' + MODE, used); }
     save(); ls(KEY_CUR, null);
     var base = rec.pid + '_' + rec.mode + '_' + rec.end_time.slice(0, 10);
