@@ -445,15 +445,15 @@
     onNext(function () { if (comicShown < n) return; finishPage('P6', { comic_panels_seen: comicShown }); });
   };
 
-  function predictPage(code, field) {
+  function predictPage(code, field, which) {
     var N = nText();
-    app.innerHTML = '<div class="card"><p>' + esc(C.PREDICT.intro.replace('{N}', N)) + '</p>' + qBlock(field, '<div class="inline"><input type="number" id="pred" min="0" max="' + N + '" step="1"><span>' + esc(C.PREDICT.unit) + '</span></div>',
+    app.innerHTML = '<div class="card">' + C.PREDICT.intro[which].map(function (s) { return '<p>' + esc(s.split('{N}').join(N)) + '</p>'; }).join('') + qBlock(field, '<div class="inline"><input type="number" id="pred" min="0" max="' + N + '" step="1"><span>' + esc(C.PREDICT.unit) + '</span></div>',
       esc(C.PREDICT.q.replace('{N}', N))) + navHTML() + '</div>';
     $('#pred').addEventListener('input', function () { var v = this.value; cur[field] = (/^\d+$/.test(v) && Number(v) <= N) ? Number(v) : undefined; });
     onNext(function () { if (!requireIds([field])) return; var d = {}; d[field] = cur[field]; finishPage(code, d); });
   }
-  PAGES.P7 = function () { predictPage('P7', 'baseline_pred'); };
-  PAGES.P13 = function () { predictPage('P13', 'expected_pred'); };
+  PAGES.P7 = function () { predictPage('P7', 'baseline_pred', 'first'); };
+  PAGES.P13 = function () { predictPage('P13', 'expected_pred', 'second'); };
   /* 作答後估計（研究二、前測）：判斷階段認知負荷之後，估計自己答對了幾則 */
   PAGES.P17 = function () {
     var N = nText(), field = 'post_pred';
