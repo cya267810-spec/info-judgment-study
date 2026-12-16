@@ -129,10 +129,10 @@
       return '<button type="button" class="opt" data-id="' + id + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
     }).join('') + '</div>';
   }
-  function scale(id, values, left, right, labels) {
+  function scale(id, values, left, right, labels, mid) {
     return '<div class="scale">' + values.map(function (v) {
       return '<button type="button" class="opt" data-id="' + id + '" data-v="' + v + '" data-num="1">' + esc(labels ? labels[v] || v : v) + '</button>';
-    }).join('') + '</div>' + (left || right ? '<div class="ends"><span>' + esc(left || '') + '</span><span>' + esc(right || '') + '</span></div>' : '');
+    }).join('') + '</div>' + (left || right ? '<div class="ends' + (mid ? ' three' : '') + '"><span>' + esc(left || '') + '</span>' + (mid ? '<span>' + esc(mid) + '</span>' : '') + '<span>' + esc(right || '') + '</span></div>' : '');
   }
   function bindOpts(root, onChange) {
     $$('.opt[data-id]', root).forEach(function (b) {
@@ -481,7 +481,7 @@
         // 等寬數字按鈕＋端點文字在下方，與認知負荷、理解自評一致（2026-11-22；文字取自 opts，未改）
         return qBlock(it.id, '<div class="scale">' + M.opts.map(function (o) {
           return '<button type="button" class="opt" data-id="' + it.id + '" data-v="' + esc(o) + '">' + M.score[o] + '</button>';
-        }).join('') + '</div><div class="ends"><span>' + esc(M.opts[0].replace(/^\d+\s*/, '')) + '</span><span>' + esc(M.opts[M.opts.length - 1].replace(/^\d+\s*/, '')) + '</span></div>', esc(it.q));
+        }).join('') + '</div><div class="ends three"><span>' + esc(M.opts[0].replace(/^\d+\s*/, '')) + '</span><span>' + esc(M.mid) + '</span><span>' + esc(M.opts[M.opts.length - 1].replace(/^\d+\s*/, '')) + '</span></div>', esc(it.q));
       }).join('') + navHTML() + '</div>';
     bindOpts(app);
     onNext(function () {
@@ -518,7 +518,7 @@
   function selfPage(code) {
     var S = C.SELF, f = 'self_' + code;
     app.innerHTML = '<div class="card"><div class="levels">' + S.levels.map(function (l) { return '<div><b>' + esc(l[0]) + '</b>：' + esc(l[1]) + '</div>'; }).join('') + '</div>' +
-      qBlock(f, scale(f, [1, 2, 3, 4, 5, 6, 7], S.left, S.right), esc(S.q)) + navHTML() + '</div>';
+      qBlock(f, scale(f, [1, 2, 3, 4, 5, 6, 7], S.left, S.right, null, S.mid), esc(S.q)) + navHTML() + '</div>';
     bindOpts(app);
     onNext(function () { if (!requireIds([f])) return; var d = {}; d[f] = cur[f]; finishPage(code, d); });
   }
