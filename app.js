@@ -192,8 +192,20 @@
     if (code === 'P6') s.comic = comicShown;
     rec.snap[code] = s;
   }
+  /* 正在填寫的那一頁也隨時存在本機：重新整理、跳出或關掉瀏覽器後再打開，已填的內容還在（2026-12-16） */
+  var draftTimer = null, restoring = false;
+  function saveDraft() {
+    clearTimeout(draftTimer); draftTimer = null;
+    if (!rec || rec.done || rec.terminal) return;
+    snapshot(rec.flow[rec.idx]); save();
+  }
+  function draftSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); }
   function restore(code) {
     var s = rec.snap && rec.snap[code]; if (!s) return;
+    restoring = true;
+    try { restoreFields(s); } finally { restoring = false; }
+  }
+  function restoreFields(s) {
     Object.keys(s.fields).forEach(function (k) {
       var el = $(k, app), v = s.fields[k]; if (!el || v === null || v === '' || v === false) return;
       if (el.type === 'checkbox') { el.checked = true; el.dispatchEvent(new Event('change')); }
@@ -592,14 +604,18 @@
     app.innerHTML = '<div class="card">' + qBlock(field, note + '<textarea id="ta"></textarea>' +
       (minChars ? '<div class="muted" id="cnt">' + esc(S.counter.replace('{N}', 0)) + '</div>' : ''), esc(q)) + navHTML() + '</div>';
     // 記錄貼上與打字（不禁止貼上；2026-11-22）
-    var log = { paste_n: 0, paste_chars: 0, keys: 0, t_first: null, t_last: null };
+    // 次數與時間存進 rec.tlog：重新打開或回上一頁後接著累計，不歸零（2026-12-16）
+    if (!rec.tlog) rec.tlog = {};
+    var log = rec.tlog[code] = rec.tlog[code] || { paste_n: 0, paste_chars: 0, keys: 0, ms: 0 };
+    var t_first = null, base_ms = log.ms;
     $('#ta').addEventListener('paste', function (e) {
       var t = (e.clipboardData || window.clipboardData).getData('text') || '';
       log.paste_n += 1; log.paste_chars += t.replace(/\s/g, '').length;
     });
     $('#ta').addEventListener('input', function (e) {   // 打字（含中文輸入法選字）：排除貼上與拖放
       if (e.inputType && /^insert(FromPaste|FromDrop)/.test(e.inputType)) return;
-      var now = performance.now(); if (log.t_first === null) log.t_first = now; log.t_last = now; log.keys += 1;
+      if (restoring) return;   // 還原草稿不算打字
+      var now = performance.now(); if (t_first === null) t_first = now; log.ms = base_ms + (now - t_first); log.keys += 1;
     });
     $('#ta').addEventListener('input', function () {
       cur[field] = this.value.trim() ? this.value : undefined;
@@ -615,7 +631,7 @@
       var v = $('#ta').value; var d = {}; d[field] = v;
       var b = field.replace('_text', '');
       d[b + '_paste_n'] = log.paste_n; d[b + '_paste_chars'] = log.paste_chars; d[b + '_keys'] = log.keys;
-      d[b + '_type_ms'] = log.t_first === null ? 0 : Math.round(log.t_last - log.t_first);
+      d[b + '_type_ms'] = Math.round(log.ms);
       finishPage(code, d);
     });
   }
@@ -792,7 +808,9 @@
     window.addEventListener('popstate', function () { history.pushState(null, '', location.href); });
     window.addEventListener('beforeunload', function (e) { if (rec && !rec.done) { e.preventDefault(); e.returnValue = ''; } });
     // 重新整理或關閉時，把目前頁已停留的時間累加保存（重新進入後繼續累計）
-    window.addEventListener('pagehide', function () { if (rec && !rec.done && !rec.terminal) { leavePage(rec.flow[rec.idx]); save(); } });
+    window.addEventListener('pagehide', function () { if (rec && !rec.done && !rec.terminal) { leavePage(rec.flow[rec.idx]); saveDraft(); } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveDraft(); });   // 手機切換 App 時不一定會觸發 pagehide
+    app.addEventListener('click', draftSoon); app.addEventListener('input', draftSoon); app.addEventListener('change', draftSoon);
     if (rec.judge && rec.flow[rec.idx] === 'P14') rec.judge.refreshedAt = rec.judge.i;
     render();
   }
