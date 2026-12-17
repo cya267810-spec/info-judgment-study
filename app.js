@@ -271,7 +271,7 @@
 
   PAGES.P1 = function () {
     app.innerHTML = '<div class="card"><h1>' + esc(C.CONSENT.title) + '</h1>' +
-      (MODE === 'pretest' ? C.CONSENT.summaryHTML.replace(/<li><b>酬勞<\/b>.*?<\/li>/, '') : C.CONSENT.summaryHTML)   // 前測不提供禮券（2026-12-15）
+      (MODE === 'pretest' ? C.CONSENT.summaryHTML.replace(/^<p>.*?<\/p>/, '<p>' + esc(C.CONSENT.introPretest) + '</p>').replace(/<li><b>酬勞<\/b>.*?<\/li>/, '') : C.CONSENT.summaryHTML)   // 前測不提供禮券（2026-12-15）
         .replace('{TIME}', esc(C.MODES[MODE].time)).replace('{INST}', esc(CFG.INSTITUTION || ''))
         .replace('{NAME}', esc(CFG.RESEARCHER_NAME)).replace('{EMAIL}', esc(CFG.RESEARCHER_EMAIL))
         .replace('{ADVISOR}', CFG.ADVISOR ? '；指導教授：' + esc(CFG.ADVISOR) : '') +
@@ -720,7 +720,7 @@
       $('#status').innerHTML = '<b>給施測人員</b>：編號 ' + esc(rec.pid) + '；' +
         (DEBUG ? '測試模式，未送出雲端。' : !CFG.DATA_ENDPOINT ? '<span class="bad">尚未設定雲端網址，資料只存在本機備份檔。</span>' :
           n ? '<span class="bad">尚有 ' + n + ' 筆資料等待送出（請勿關閉此頁，網路恢復後會自動送出）。</span>' : '<span class="ok">雲端資料已全部送出。</span>') +
-        (rec.email_check === 'pending' ? '<br><span class="bad">Email 重複參加檢查因網路中斷未完成。備用做法：請以此人紙本同意書上的姓名，比對前測與研究一的紙本同意書；若曾參加，請在施測紀錄表註記編號 ' + esc(rec.pid) + ' 為重複參加（分析時排除）。</span>' : '') +
+        (rec.email_check === 'pending' ? '<br><span class="bad">Email 重複參加檢查因網路中斷未完成。備用做法：請當場詢問這位參與者是否參加過本研究的其他場次；若曾參加，請在施測紀錄表註記編號 ' + esc(rec.pid) + ' 為重複參加（分析時排除）。</span>' : '') +
         '<br><button class="btn secondary" id="newp" style="margin-top:10px">下一位參與者</button>';
       $('#newp').onclick = function () { location.href = location.pathname + (window.EXP_MODE ? '' : '?mode=' + MODE); };
     };
