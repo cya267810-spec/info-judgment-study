@@ -85,13 +85,22 @@
     var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 8000);
     return fetch(CFG.CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ctl.signal })
       .then(function (r) { clearTimeout(tm); return r.json(); })
-      .then(function (j) { if (!j || !j.ok) throw new Error('bad'); return j.exists ? 'duplicate' : 'new'; });
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error('bad');
+        if (!j.exists) return 'new';
+        // 2026-12-21 使用者決定：做過前測的人可以參加研究一、研究二，但不能重複參加正式實驗（研究一、研究二之間仍互擋）
+        if (j.modes && MODE !== 'pretest') {
+          var main = j.modes.filter(function (m) { return m !== 'pretest'; });
+          if (!main.length) return 'new_prior_pretest';
+        }
+        return 'duplicate';
+      });
   }
   setInterval(function () {
     if (!pendingEmail || !rec) return;
     contactCheck(pendingEmail).then(function (res) {
       pendingEmail = null;
-      rec.email_check = res === 'duplicate' ? 'duplicate_late' : 'new_late';
+      rec.email_check = res === 'duplicate' ? 'duplicate_late' : res === 'new_prior_pretest' ? 'new_prior_pretest_late' : 'new_late';
       save(); sendPage('P2a_late', { email_check: rec.email_check });
     }).catch(function () {});
   }, 20000);
@@ -730,7 +739,7 @@
       $('#status').innerHTML = '<b>給施測人員</b>：編號 ' + esc(rec.pid) + '；' +
         (DEBUG ? '測試模式，未送出雲端。' : !CFG.DATA_ENDPOINT ? '<span class="bad">尚未設定雲端網址，資料只存在本機備份檔。</span>' :
           n ? '<span class="bad">尚有 ' + n + ' 筆資料等待送出（請勿關閉此頁，網路恢復後會自動送出）。</span>' : '<span class="ok">雲端資料已全部送出。</span>') +
-        (rec.email_check === 'pending' ? '<br><span class="bad">Email 重複參加檢查因網路中斷未完成。備用做法：請當場詢問這位參與者是否參加過本研究的其他場次；若曾參加，請在施測紀錄表註記編號 ' + esc(rec.pid) + ' 為重複參加（分析時排除）。</span>' : '') +
+        (rec.email_check === 'pending' ? '<br><span class="bad">Email 重複參加檢查因網路中斷未完成。備用做法：請當場詢問這位參與者是否參加過本研究的研究一或研究二（參加過前測不算）；若曾參加，請在施測紀錄表註記編號 ' + esc(rec.pid) + ' 為重複參加（分析時排除）；若參加過前測，也請註記。</span>' : '') +
         '<br><button class="btn secondary" id="newp" style="margin-top:10px">下一位參與者</button>';
       $('#newp').onclick = function () { location.href = location.pathname + (window.EXP_MODE ? '' : '?mode=' + MODE); };
     };
