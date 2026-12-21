@@ -14,10 +14,12 @@
   /* ---------------- 流程 ---------------- */
   /* 依第三章 v11：研究一步驟 1–5、研究二步驟 1–8（圖 3-2）；前測依研究二程序並加 T0與機制深度檢核（第二節五；處理流暢度 2026-10-20 刪除） */
   var BASE = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7'];
+  /* 研究一、研究二：注意力檢核 2 單獨一頁（P2d），避免誤認為使用頻率題（2026-12-19）；前測維持在 P2c */
+  var BASE_MAIN = BASE.slice(); BASE_MAIN.splice(BASE.indexOf('P2c') + 1, 0, 'P2d');
   var FLOWS = {
     pretest: BASE.concat(['T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14', 'CLj', 'P17', 'P18', 'P19']),
-    s1: BASE.concat(['P8', 'CLr', 'P14i', 'P14s', 'P14', 'CLj', 'P18', 'P19']),
-    s2: BASE.concat(['P8', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18', 'P19'])
+    s1: BASE_MAIN.concat(['P8', 'CLr', 'P14i', 'P14s', 'P14', 'CLj', 'P18', 'P19']),
+    s2: BASE_MAIN.concat(['P8', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18', 'P19'])
   };
   var ALL_PAGES = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7', 'T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18'];
 
@@ -98,7 +100,7 @@
   function setProgress() { /* 不顯示進度條（研究者決定；Villar, Callegaro, & Yang, 2013） */ }
   /* 各頁上方的部分標籤與標題（沿用舊網頁的分部呈現方式；介面文字） */
   var META = {
-    P2a: ['第一部分 · 基本資料', '確認參加資格'], P2b: ['第一部分 · 基本資料', '你的年齡'], P2c: ['第一部分 · 基本資料', '生成式 AI 使用經驗'],
+    P2a: ['第一部分 · 基本資料', '確認參加資格'], P2b: ['第一部分 · 基本資料', '你的年齡'], P2c: ['第一部分 · 基本資料', '生成式 AI 使用經驗'], P2d: ['第一部分 · 基本資料', '閱讀確認題'],
     P3a: ['第一部分 · 基本資料', '關於你的基本資料'], P3b: ['第一部分 · 基本資料', '投資經驗'],
     P4a: ['第一部分 · 金融常識', '幾題金融常識（1/2）'], P4b: ['第一部分 · 金融常識', '幾題金融常識（2/2）'], P5: ['第一部分 · 基本資料', '第一部分最後一題'],
     P6: ['第二部分 · 情境', '一個生活情境'], P7: ['第二部分 · 情境', '作答前的預估'],
@@ -325,7 +327,7 @@
   };
 
   PAGES.P2c = function () {
-    var A = C.AIUSE;
+    var A = C.AIUSE, AC_HERE = MODE === 'pretest';
     var toolsHTML = '<div class="opts">' + A.tools.map(function (tl, k) {
       return '<label class="check"><input type="checkbox" class="tool" data-k="' + k + '"> ' + esc(tl) + '</label>';
     }).join('') + '<div class="inline other"><span>' + esc(A.otherLabel) + '</span><input type="text" id="toolOther" autocomplete="off"></div>' +
@@ -333,7 +335,7 @@
     app.innerHTML = '<div class="card">' +
       qBlock('ai_freq', optList('ai_freq', A.freqOpts), esc(A.freqQ)) +
       '<div id="aiMore" hidden>' + qBlock('tools', toolsHTML, esc(A.toolsQ)) +
-      qBlock('AC2', optList('AC2', A.freqOpts), esc(A.ac2Q)) + '</div>' +
+      (AC_HERE ? qBlock('AC2', optList('AC2', A.freqOpts), esc(A.ac2Q)) : '') + '</div>' +
       navHTML() + '</div>';
     bindOpts(app, function (id) { if (id === 'ai_freq') $('#aiMore').hidden = cur.ai_freq === A.never; });
     var toolsDone = function () {
@@ -349,7 +351,7 @@
     });
     onNext(function () {
       var users = cur.ai_freq && cur.ai_freq !== A.never;
-      if (!requireIds(users ? ['ai_freq', 'tools', 'AC2'] : ['ai_freq'])) {
+      if (!requireIds(users ? ['ai_freq', 'tools'].concat(AC_HERE ? ['AC2'] : []) : ['ai_freq'])) {
         if (users && !cur.tools) $('#navmsg').textContent = A.toolsErr;
         return;
       }
@@ -358,11 +360,18 @@
         $$('input.tool').forEach(function (c) { d[toolKey(A.tools[+c.dataset.k])] = c.checked ? 1 : 0; });
         d.tool_other_text = $('#toolOther').value.trim();
         d.tool_none = $('#toolNone').checked ? 1 : 0;
-        d.AC2_resp = cur.AC2;
+        if (AC_HERE) d.AC2_resp = cur.AC2;
       }
       if (!users) { rec.data.P2c = d; sendPage('P2c', d); goTerminal('screen', 'no_genai'); return; }
       finishPage('P2c', d);
     });
+  };
+
+  PAGES.P2d = function () {
+    var A = C.AIUSE;
+    app.innerHTML = '<div class="card">' + qBlock('AC2', optList('AC2', A.freqOpts), esc(A.ac2QMain)) + navHTML() + '</div>';
+    bindOpts(app);
+    onNext(function () { if (!requireIds(['AC2'])) return; finishPage('P2d', { AC2_resp: cur.AC2 }); });
   };
 
   PAGES.P3a = function () {
@@ -671,6 +680,7 @@
     C.MELTS.items.forEach(function (it) { cols.push('CLj_' + it.n); });
     cols = cols.concat(['post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
     ALL_PAGES.forEach(function (p) { cols.push('t_' + p); });
+    if (MODE !== 'pretest') cols.push('t_P2d');
     return cols;
   }
   function wideRow() {
@@ -682,7 +692,7 @@
     if (rec.judge) Object.keys(rec.judge.ans).forEach(function (id) {
       var a = rec.judge.ans[id]; r['J_' + id] = a.j; r['J_prob_' + id] = a.prob; r['J_rt_' + id] = a.rt; r['J_pos_' + id] = a.pos;
     });
-    ALL_PAGES.forEach(function (p) { if (rec.times[p] !== undefined) r['t_' + p] = rec.times[p]; });
+    ALL_PAGES.concat(['P2d']).forEach(function (p) { if (rec.times[p] !== undefined) r['t_' + p] = rec.times[p]; });
     return r;
   }
   function csvCell(v) { if (v === null || v === undefined) return ''; v = String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
