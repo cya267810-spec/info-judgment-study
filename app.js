@@ -694,7 +694,7 @@
   PAGES.P18 = function () {
     submitFinal();
     var qr = '<img class="qr" src="' + esc(CFG.ANSWER_QR_IMG) + '" alt="" onerror="this.outerHTML=\'<p class=muted>【待提供：QR code 圖檔】</p>\'">';
-    var h = C.DEBRIEF_HTML.replace('{PID}', esc(rec.pid)).split('{EMAIL}').join(esc(CFG.RESEARCHER_EMAIL))
+    var h = C.DEBRIEF_HTML.replace('{PID}', esc(rec.pid)).replace('{REALSRC}', extraItems().length ? '，以及「Cofacts 真的假的」中經查核確認屬實的訊息' : '')   /* 2026-12-21 加測題含 Cofacts 真實訊息 */.split('{EMAIL}').join(esc(CFG.RESEARCHER_EMAIL))
       .replace('{NAME}', esc(CFG.RESEARCHER_NAME)).replace('{URL}', esc(CFG.ANSWER_URL)).replace('{QR}', qr);
     app.innerHTML = '<div class="card">' + h + navHTML(C.DEBRIEF_BTN) + '</div>';
     onNext(function () { finishPage('P18', {}); });
