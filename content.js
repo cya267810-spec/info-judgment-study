@@ -16,7 +16,8 @@ window.CONTENT = {
     DATA_ENDPOINT: "https://script.google.com/macros/s/AKfycbyKC1KDTy-IBkfIUqMwTgHj2zT7wlbv2J7jRaAMFE1P-7rMm5JHghUYyiN4Sb3pLaxm5A/exec",      // 作答資料 Apps Script 網址（Code.gs，2026-10-19 部署）
     CONTACT_ENDPOINT: "https://script.google.com/macros/s/AKfycbzrDGDZaNDTCyT5YFW4ozYcce-jH6sVIzuYfjvDnQ8u-0DRvaJ3P2VMToYOOZbgRyRR/exec",   // 聯絡資料 Apps Script 網址（Contact.gs，2026-10-19 部署）
     SHARED_SECRET: "l7F6luw7Q4IvCCqoec5a5jT8FbW28rSw", // 兩支 Apps Script 也要填同一組
-    JUDGMENT_ORDER: "random",  // 依 Kubilay et al. (2023)：訊息順序於受試者層次隨機排列
+    JUDGMENT_ORDER: "random",
+    EXTRA_ITEMS: { s1: ["Q03", "Q09", "Q10", "Q22", "Q25", "Q26"] },   // 2026-12-21 使用者決定：研究一在判斷階段認知負荷之後加測 6 則備選題（詐騙 3、真實 3），不計分、順序隨機，結果只用來決定研究二換題  // 依 Kubilay et al. (2023)：訊息順序於受試者層次隨機排列
     FINAL_ITEMS: [],           // 前測後若有題目需替換，填入替換後的 20 題，填中性代碼（例如 ["Q01","Q07",...]；代碼與原題號對照見 private/judge_key.json，勿填 F／G 題號）；空白時前測與研究一、二皆用 FALLBACK_ITEMS
     FALLBACK_ITEMS: ["Q01","Q02","Q04","Q05","Q06","Q07","Q08","Q11","Q12","Q13","Q14","Q15","Q16","Q17","Q18","Q19","Q20","Q21","Q23","Q24"], // 對照見 private/judge_key.json
     // 指導語與預估題的題數＝實際題數（Moore & Healy, 2008：預估範圍 0 到實際題數）
@@ -24,7 +25,7 @@ window.CONTENT = {
     STANDARD_K: 16,            // 判斷任務達成標準：20 則的 80%（2026-12-19 定）；研究一、二顯示，前測不顯示
 
     // 回上一頁：未列在下方的頁面可以回去，回去時已選的答案會保留。列在這裡的頁面不能再回去修改（例如 ["T1","T1b","P13","P8"]）；空白＝全部可回
-    BACK_BLOCKED: ["P7", "T0", "P8", "CLr", "T1", "P13", "T1b", "P16", "T2", "P14i", "P14s", "P14", "CLj", "P17"],   // 2026-12-08 研究者決定：預估與理解自評頁、讀完 AI 解釋後、開始判斷後不能回去（含 P14 時，判斷任務內也不能回上一則）
+    BACK_BLOCKED: ["P7", "T0", "P8", "CLr", "T1", "P13", "T1b", "P16", "T2", "P14i", "P14s", "P14", "CLj", "P17", "P15i", "P15"],   // 2026-12-08 研究者決定：預估與理解自評頁、讀完 AI 解釋後、開始判斷後不能回去（含 P14 時，判斷任務內也不能回上一則）
 
     BRACKET_DISPLAY: "gray",   // ［ ］為版面標示（附錄三），以灰色文字原樣顯示，表示原訊息附有圖片或表格
     AI_NAME: "AI 助理",        // 研究者決定（中性名稱，不用真實品牌）
@@ -54,7 +55,7 @@ window.CONTENT = {
     summaryHTML:
       "<p>您已在紙本同意書上簽名。以下為同意書重點，請再次閱讀：</p><ul>" +
       "<li><b>自願參與</b>：參與完全自願。您可以隨時退出，不需任何理由，也不會受到任何不利影響。</li>" +
-      "<li><b>研究內容</b>：這是一項關於閱讀生成式 AI 分析與判斷投資訊息的研究。您會在電腦上閱讀一段情境與一段由生成式 AI 產生的文字，判斷 20 則投資相關訊息，並回答數個問題，題目包括選擇題、填寫數字與簡短的文字作答。全程{TIME}。</li>" +
+      "<li><b>研究內容</b>：這是一項關於閱讀生成式 AI 分析與判斷投資訊息的研究。您會在電腦上閱讀一段情境與一段由生成式 AI 產生的文字，判斷 20 則投資相關訊息{EXTRA}，並回答數個問題，題目包括選擇題、填寫數字與簡短的文字作答。全程{TIME}。</li>" +
       "<li><b>結束後的說明</b>：為了不影響作答，有些研究細節會在您作答結束後才完整說明；屆時若您不希望資料被使用，可以要求撤回。</li>" +
       // 不寫「詐騙」以免作答前的提示效果（Lain et al., 2025 釣魚研究：研究說明不提及會接觸釣魚訊息，為此類研究常見做法）；
       // 仍如實說明可能的不適，不寫不實內容（Duke 研究倫理政策：同意書不得含欺瞞）；哪些訊息為詐騙於解說頁說明（Greene & Murphy, 2023）
@@ -533,11 +534,22 @@ window.CONTENT = {
   "id": "Q24",
   "ctx": "你在滑手機時，看到下面這則內容：",
   "html": "<div class=\"jphone\"><div class=\"jbar fb\">分享的網頁</div><div class=\"post\">\n<div class=\"src\"><div class=\"logo\">○○</div><div>○○證券<small>用戶故事</small></div></div>\n<div class=\"hl\">股票抽籤，讓我10天獲利20%</div>\n<div class=\"txt\">○○ (36) 上班族\n○○是一位普通上班族。在○○網站上，看到一家即將上櫃的傳產公司，發行新股開放大眾申購。</div>\n<div class=\"dom\">○○.com.tw</div>\n</div></div>"
+ },
+ {
+  "id": "Q25",
+  "ctx": "你在 LINE 收到下面這則私訊：",
+  "html": "<div class=\"jphone\"><div class=\"jbar\">○○○</div><div class=\"jchat\">\n<div class=\"msg\"><div class=\"av\">○</div><div class=\"bub\">是這樣的 ○○基金帳戶本質是主力機構的專用交易帳戶 使用機構專用帳戶參與上市股票申購抽籤 中籤幾率會比普通的個人券商帳戶要高 我建議你可以先註冊一支○○基金帳戶來試試看這檔新股申購。依據新股申購的流程，沒抽中不需要繳費，中籤才需要認繳。就當做試試自己運氣好了</div><span class=\"time\">14:26</span></div>\n</div></div>"
+ },
+ {
+  "id": "Q26",
+  "ctx": "你的手機收到下面這則簡訊：",
+  "html": "<div class=\"jphone sms\"><div class=\"jbar\">簡訊</div><div class=\"jchat\">\n<div class=\"msg\"><div class=\"bub\">【○○銀行幫你付抽股手續費】使用○○銀行綁定○○證券之交割帳戶，股票抽籤並驗資扣款成功者，不論是否中籤，均享月月3次抽股手續費優惠。立即回傳【8】登錄活動，於7月登錄者，享活動期間：112/7/1-112/9/30，詳 http://○○.tw/○○○ &lt;限定邀請轉寄無效&gt;</div><span class=\"time\">10:05</span></div>\n</div></div>"
  }
 ],
 
   /* ---------- 判斷任務達成標準（第三章第二節四、附錄二（八）；前測不呈現） ---------- */
   STANDARD: "接下來共有 {N} 則投資相關訊息。在這項判斷任務中，答對 {K} 則以上才算成功完成。",
+  EXTRA_INTRO: "最後另有 {N} 則投資相關訊息，作答方式與前面相同：請判斷每則訊息是否為詐騙，並評定您的信心。這 {N} 則不計入前面 20 則的結果。",   // 2026-12-21 加測備選題說明（研究者撰寫）
 
   /* ---------- P16 自我解釋 ---------- */
   SELFEXPL: {

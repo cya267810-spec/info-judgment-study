@@ -16,9 +16,10 @@
   var BASE = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7'];
   /* 研究一、研究二：注意力檢核 2 單獨一頁（P2d），避免誤認為使用頻率題（2026-12-19）；前測維持在 P2c */
   var BASE_MAIN = BASE.slice(); BASE_MAIN.splice(BASE.indexOf('P2c') + 1, 0, 'P2d');
+  function extraItems() { var E = (CFG.EXTRA_ITEMS || {})[MODE]; return E ? E.slice() : []; }   // 加測備選題（2026-12-21，研究一）
   var FLOWS = {
     pretest: BASE.concat(['T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14', 'CLj', 'P17', 'P18', 'P19']),
-    s1: BASE_MAIN.concat(['P8', 'CLr', 'P14i', 'P14s', 'P14', 'CLj', 'P18', 'P19']),
+    s1: BASE_MAIN.concat(['P8', 'CLr', 'P14i', 'P14s', 'P14', 'CLj'], extraItems().length ? ['P15i', 'P15'] : [], ['P18', 'P19']),   // P15i／P15：加測備選題（2026-12-21）
     s2: BASE_MAIN.concat(['P8', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18', 'P19'])
   };
   var ALL_PAGES = ['P1', 'P2a', 'P2b', 'P2c', 'P3a', 'P3b', 'P4a', 'P4b', 'P5', 'P6', 'P7', 'T0', 'P8', 'P9', 'CLr', 'T1', 'P13', 'T1b', 'P16', 'T2', 'P14i', 'P14s', 'P14', 'CLj', 'P17', 'P18'];
@@ -118,6 +119,7 @@
     CLr: ['第三部分 · 閱讀後回饋', '剛才閱讀的過程'], T1: ['第三部分 · 閱讀後回饋', '理解程度'], P13: ['第三部分 · 閱讀後回饋', '作答前的預估'],
     T1b: ['第三部分 · 閱讀後回饋', '理解程度'], P16: ['第三部分 · 閱讀後回饋', '寫下想法'], T2: ['第三部分 · 閱讀後回饋', '理解程度'],
     P14i: ['第四部分 · 判斷任務', '判斷投資訊息'], P14s: ['第四部分 · 判斷任務', '判斷投資訊息'], P14: ['第四部分 · 判斷任務', '判斷投資訊息'],
+    P15i: ['第六部分 · 補充判斷', '判斷投資訊息'], P15: ['第六部分 · 補充判斷', '判斷投資訊息'],
     CLj: ['第五部分 · 整體感受', '剛才判斷的過程'], P17: ['第五部分 · 整體感受', '作答後的估計']
   };
   function addHead(code) {
@@ -184,7 +186,7 @@
   }
 
   /* ---------------- 回上一頁：保存與還原各頁已選的答案 ---------------- */
-  var NO_SNAP = ['P2a', 'P14'];   // Email 不保存於本機；判斷任務另以 rec.judge.ans 還原
+  var NO_SNAP = ['P2a', 'P14', 'P15'];   // Email 不保存於本機；判斷任務另以 rec.judge.ans 還原
   function fieldKey(el) {
     if (el.id) return '#' + el.id;
     if (el.type === 'range' && el.dataset.id) return 'input[type=range][data-id="' + el.dataset.id + '"]';
@@ -273,7 +275,7 @@
     if (!rec.enter[code]) rec.enter[code] = nowISO();
     save();
     (PAGES[code] || function () { app.innerHTML = '<p>未知頁面 ' + code + '</p>'; })();
-    if (code !== 'P14') { restore(code); addHead(code); }
+    if (code !== 'P14' && code !== 'P15') { restore(code); addHead(code); }
     var b = $('#back'); if (b) b.onclick = goBack;
   }
 
@@ -283,7 +285,7 @@
   PAGES.P1 = function () {
     app.innerHTML = '<div class="card"><h1>' + esc(C.CONSENT.title) + '</h1>' +
       (MODE === 'pretest' ? C.CONSENT.summaryHTML.replace(/^<p>.*?<\/p>/, '<p>' + esc(C.CONSENT.introPretest) + '</p>').replace(/<li><b>酬勞<\/b>.*?<\/li>/, '') : C.CONSENT.summaryHTML)   // 前測不提供禮券（2026-12-15）
-        .replace('{TIME}', esc(C.MODES[MODE].time)).replace('{INST}', esc(CFG.INSTITUTION || ''))
+        .replace('{TIME}', esc(C.MODES[MODE].time)).replace('{EXTRA}', extraItems().length ? '（最後另有 ' + extraItems().length + ' 則，作答方式相同）' : '').replace('{INST}', esc(CFG.INSTITUTION || ''))
         .replace('{NAME}', esc(CFG.RESEARCHER_NAME)).replace('{EMAIL}', esc(CFG.RESEARCHER_EMAIL))
         .replace('{ADVISOR}', CFG.ADVISOR ? '；指導教授：' + esc(CFG.ADVISOR) : '') +
       '<div class="q" data-q="consent"><label class="inline"><input type="checkbox" id="cb"> ' + esc(C.CONSENT.checkbox) + '</label></div>' +
@@ -616,6 +618,37 @@
     finishPage('P14', d);
   }
 
+  /* 加測備選題（2026-12-21，研究一）：判斷階段認知負荷之後，6 則、順序隨機、不計分；作答方式與 P14 相同 */
+  PAGES.P15i = function () {
+    var n = extraItems().length;
+    app.innerHTML = '<div class="card"><p class="qtext">' + esc(C.EXTRA_INTRO.split('{N}').join(String(n))) + '</p>' + navHTML() + '</div>';
+    onNext(function () { finishPage('P15i', {}); });
+  };
+  PAGES.P15 = function () {
+    if (!rec.xjudge) { rec.xjudge = { order: shuffle(extraItems()), i: 0, ans: {} }; save(); }
+    var J = rec.xjudge, JC = C.JUDGE;
+    if (J.i >= J.order.length) { finishPage('P15', { X_order: J.order.join('|') }); return; }
+    var id = J.order[J.i], item = C.POOL.filter(function (p) { return p.id === id; })[0];
+    var t0 = performance.now(); cur = {};
+    app.innerHTML = '<div class="card"><div class="counter">' + esc(JC.counter.replace('{i}', J.i + 1).replace('{n}', J.order.length)) + '</div>' +
+      '<div class="jv"><div class="ctx">' + esc(item.ctx) + '</div>' + item.html + '</div>' +
+      '<div class="jq">' + qBlock('j', optList('j', [JC.yes, JC.no], true), esc(JC.q1)) +
+      '<div id="probBox" hidden>' + qBlock('p', '<div class="scale probrow">' + JC.probs.map(function (p) {
+        return '<button type="button" class="opt" data-id="p" data-v="' + p + '" data-num="1">' + p + '%</button>';
+      }).join('') + '</div><div class="ends"><span>' + esc(JC.probLabels[50]) + '</span><span>' + esc(JC.probLabels[100]) + '</span></div>', esc(JC.q2)) + '</div>' +
+      navHTML() + '</div></div>';
+    app.firstChild.classList.add('jgrid');
+    addHead('P15');
+    bindOpts(app, function (k) { if (k === 'j') $('#probBox').hidden = false; });
+    onNext(function () {
+      if (!requireIds(['j', 'p'])) return;
+      var rt = Math.round(performance.now() - t0);
+      J.ans[id] = { j: cur.j === JC.yes ? 1 : 0, prob: cur.p, rt: rt, pos: J.i + 1, refreshed: J.refreshedAt === J.i ? 1 : 0 };
+      sendPage('P15_' + id, J.ans[id]);
+      J.i += 1; save(); window.scrollTo(0, 0); PAGES.P15();
+    });
+  };
+
   function textPage(code, q, field, minChars) {
     var S = C.SELFEXPL, n = function (v) { return v.replace(/\s/g, '').length; };
     var note = minChars ? '<div class="muted">' + esc(S.minNote.replace('{MIN}', minChars)) + '</div>' : '';
@@ -684,12 +717,14 @@
     cols = cols.concat(['MC_order']);
     C.MELTS.items.forEach(function (it) { cols.push('CLr_' + it.n); });
     cols = cols.concat(['self_T1', 'expected_pred', 'self_T1b', 'self_expl_text', 'self_expl_paste_n', 'self_expl_paste_chars', 'self_expl_keys', 'self_expl_type_ms', 'self_T2', 'standard_k']);
-    POOL_IDS.forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Apps Script 換回原題號（F01–G12）
+    POOL_IDS.filter(function (id) { return id <= 'Q24'; }).forEach(function (id) { cols.push('J_' + id, 'J_prob_' + id, 'J_rt_' + id, 'J_pos_' + id); });   // Q25 起只用於加測區塊   // Apps Script 換回原題號（F01–G12）
     cols = cols.concat(['J_order']);
     C.MELTS.items.forEach(function (it) { cols.push('CLj_' + it.n); });
     cols = cols.concat(['post_pred', 'comic_panels_seen', 'n_back', 'back_log']);
     ALL_PAGES.forEach(function (p) { cols.push('t_' + p); });
     if (MODE !== 'pretest') cols.push('t_P2d');
+    var XI = extraItems();   // 加測備選題欄位（X_＋代碼；後台不換題號，分析時依私有答案表對照）
+    if (XI.length) { XI.slice().sort().forEach(function (id) { cols.push('X_' + id, 'X_prob_' + id, 'X_rt_' + id, 'X_pos_' + id); }); cols.push('X_order', 't_P15i', 't_P15'); }
     return cols;
   }
   function wideRow() {
@@ -701,7 +736,10 @@
     if (rec.judge) Object.keys(rec.judge.ans).forEach(function (id) {
       var a = rec.judge.ans[id]; r['J_' + id] = a.j; r['J_prob_' + id] = a.prob; r['J_rt_' + id] = a.rt; r['J_pos_' + id] = a.pos;
     });
-    ALL_PAGES.concat(['P2d']).forEach(function (p) { if (rec.times[p] !== undefined) r['t_' + p] = rec.times[p]; });
+    if (rec.xjudge) Object.keys(rec.xjudge.ans).forEach(function (id) {
+      var a = rec.xjudge.ans[id]; r['X_' + id] = a.j; r['X_prob_' + id] = a.prob; r['X_rt_' + id] = a.rt; r['X_pos_' + id] = a.pos;
+    });
+    ALL_PAGES.concat(['P2d', 'P15i', 'P15']).forEach(function (p) { if (rec.times[p] !== undefined) r['t_' + p] = rec.times[p]; });
     return r;
   }
   function csvCell(v) { if (v === null || v === undefined) return ''; v = String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -831,6 +869,7 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveDraft(); });   // 手機切換 App 時不一定會觸發 pagehide
     app.addEventListener('click', draftSoon); app.addEventListener('input', draftSoon); app.addEventListener('change', draftSoon);
     if (rec.judge && rec.flow[rec.idx] === 'P14') rec.judge.refreshedAt = rec.judge.i;
+    if (rec.xjudge && rec.flow[rec.idx] === 'P15') rec.xjudge.refreshedAt = rec.xjudge.i;
     render();
   }
 
